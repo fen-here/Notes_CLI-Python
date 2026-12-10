@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 import shutil
+import os
 
 DEFAULT_CONFIG = {"name": "user"}
 notes_dir = Path("Notes")
@@ -42,7 +43,14 @@ def edit_file():
 
 
 def delete_file():
-    pass
+    file_name = str(input("File Name: "))
+
+    for item in notes_dir.iterdir():
+        if item.is_file() and file_name in (item.stem.lower(), item.name.lower()):
+            try:
+                os.remove(item)
+            except FileNotFoundError:
+                print("File does not exist.")
 
 
 def view_file():
