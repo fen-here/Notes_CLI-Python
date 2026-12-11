@@ -91,16 +91,27 @@ for item in notes_dir.iterdir():
 ### Run the command loop
 
 ```python
-while running:
-    command = input(f"{username}'s notes: ")
-    if command == "create":
-        create_file()
-    elif command == "tree":
-        file_tree()
-    elif command == "view":
-        view_file()
-    elif command == "exit":
-        running = False
+if __name__ == "__main__":
+    username = set_up()
+    
+    running = True
+    while running:
+        command = input(f"{username}'s notes: ").strip().lower()
+
+        if command == "create":
+            create_file()
+        elif command == "delete":
+            delete_file()
+        elif command == "edit":
+            edit_file()
+        elif command == "tree":
+            file_tree()
+        elif command == "view":
+            view_file()
+        elif command == "exit":
+            print("Exiting")
+            running = False
+
 ```
 
 The loop dispatches commands to functions and ends when `running` becomes `False`. Commands must be typed exactly; unknown commands are ignored.
