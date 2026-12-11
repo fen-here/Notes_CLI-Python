@@ -2,13 +2,16 @@ import json
 from pathlib import Path
 from datetime import datetime
 import shutil
-import os
+
+# Anchor paths to the folder where this Python script lives
+BASE_DIR = Path(__file__).resolve().parent
+notes_dir = BASE_DIR / "Notes"
+config_dir = BASE_DIR / "Config"
 
 DEFAULT_CONFIG = {"name": "user"}
-notes_dir = Path("Notes")
-config_dir = Path("Config")
-
 width = shutil.get_terminal_size().columns
+
+
 def set_up():
     notes_dir.mkdir(parents=True, exist_ok=True)
     config_dir.mkdir(parents=True, exist_ok=True)
@@ -16,11 +19,10 @@ def set_up():
     config_path = config_dir / "config.json"
 
     if config_path.is_file():
-
-        with open(config_path, "r") as file:
+        with open(config_path, "r", encoding="utf-8") as file:
             config = json.load(file)
     else:
-        with open(config_path, "w") as file:
+        with open(config_path, "w", encoding="utf-8") as file:
             json.dump(DEFAULT_CONFIG, file, indent=4)
         config = DEFAULT_CONFIG
 
@@ -29,13 +31,14 @@ def set_up():
 
 def create_file():
     print("Press Enter when finished to save File.")
-    content = str(input(":_" ))
-    file_name = str(input("File Name: "))
+    content = input(":_ ")
+    file_name = input("File Name: ").strip()
 
-    with open(f"Notes/Notes/{file_name}.md", "w") as file:
+    # Uses notes_dir so it saves in the script's directory
+    file_path = notes_dir / f"{Path(file_name).stem}.md"
+    with open(file_path, "w", encoding="utf-8") as file:
         file.write(content)
-
-    return
+    print(f"Saved {file_path.name}")
 
 
 def edit_file():
@@ -43,55 +46,54 @@ def edit_file():
 
 
 def delete_file():
-    file_name = str(input("File Name: "))
+    file_name = input("File Name: ").strip().lower()
 
     for item in notes_dir.iterdir():
         if item.is_file() and file_name in (item.stem.lower(), item.name.lower()):
-            try:
-                os.remove(item)
-            except FileNotFoundError:
-                print("File does not exist.")
+            item.unlink(missing_ok=True)
+            print(f"Deleted {item.name}")
+            return
+
+    print("File not found.")
 
 
 def view_file():
     file_name = input("File Name: ").strip().lower()
     
     for item in notes_dir.iterdir():
-        
         if item.is_file() and file_name in (item.stem.lower(), item.name.lower()):
-            
             with open(item, "r", encoding="utf-8") as file:
                 print("\n" + f" {item.name} ".center(width, "="))
                 print("\n" + file.read())
-                print("\n" + f"=".center(width, "="))
+                print("\n" + "=".center(width, "="))
             input("\nPress Enter to exit: ")
             return
 
     print("File not found.")
 
 
-
-
 def file_tree():
     for item in notes_dir.iterdir():
         if item.is_file():
-            print(f"name: {item.name}, Date: {datetime.fromtimestamp(item.stat().st_ctime).strftime('%Y-%m-%d %H:%M:%S')}")
-
+            date_str = datetime.fromtimestamp(item.stat().st_ctime).strftime('%Y-%m-%d %H:%M:%S')
+            print(f"name: {item.name}, Date: {date_str}")
 
 
 if __name__ == "__main__":
-    # Call set_up() once and store the username
     username = set_up()
     
     running = True
     while running:
-        command = input(f"{username}'s notes: ")
+        command = input(f"{username}'s notes: ").strip().lower()
 
         if command == "create":
             create_file()
+        elif command == "delete":
+            delete_file()
         elif command == "tree":
             file_tree()
         elif command == "view":
             view_file()
         elif command == "exit":
             running = False
+
