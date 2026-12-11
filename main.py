@@ -3,7 +3,6 @@ from pathlib import Path
 from datetime import datetime
 import shutil
 
-# Anchor paths to the folder where this Python script lives
 BASE_DIR = Path(__file__).resolve().parent
 notes_dir = BASE_DIR / "Notes"
 config_dir = BASE_DIR / "Config"
@@ -26,6 +25,7 @@ def set_up():
             json.dump(DEFAULT_CONFIG, file, indent=4)
         config = DEFAULT_CONFIG
 
+    print("\n" + f" {config["name"]}'s daily Note Entries ".center(width, "=") + "\n")
     return config["name"]
 
 
@@ -34,7 +34,6 @@ def create_file():
     content = input(":_ ")
     file_name = input("File Name: ").strip()
 
-    # Uses notes_dir so it saves in the script's directory
     file_path = notes_dir / f"{Path(file_name).stem}.md"
     with open(file_path, "w", encoding="utf-8") as file:
         file.write(content)
@@ -42,7 +41,22 @@ def create_file():
 
 
 def edit_file():
-    pass
+    file_name = input("File Name: ").strip().lower()
+
+    for item in notes_dir.iterdir():
+        if item.is_file() and file_name in (item.stem.lower(), item.name.lower()):
+            with open(item, "r", encoding="utf-8") as file:
+                current_content = file.read()
+
+            new_content = input(f"Current content:\n{current_content}\n\nNew content: ")
+
+            with open(item, "w", encoding="utf-8") as file:
+                file.write(new_content)
+
+            print("File updated!")
+            return
+
+    print("File not found.")
 
 
 def delete_file():
@@ -90,10 +104,13 @@ if __name__ == "__main__":
             create_file()
         elif command == "delete":
             delete_file()
+        elif command == "edit":
+            edit_file()
         elif command == "tree":
             file_tree()
         elif command == "view":
             view_file()
         elif command == "exit":
+            print("Exiting")
             running = False
 

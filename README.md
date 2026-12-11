@@ -28,8 +28,10 @@ Notes/Notes/              # Markdown notes
 | Command | Action |
 |---|---|
 | `create` | Enter one line of note text and a filename. The program adds `.md`. |
+| `edit` | Allows the user to edit a file specified and then saved to the `.md` file. |
 | `tree` | List note filenames and timestamps. |
 | `view` | Find a note by name and print it. Matching ignores capitalization. |
+| `delete` | Deletes a file based on the name specified. |
 | `exit` | Quit. |
 
 ## How the code works
